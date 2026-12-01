@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Installing `AssistedModule` or `AssistedInjectModule` on top of the built-in one no longer drops the method's other arguments (`ArgumentCountError` for a required one, the default for an optional one).
+
 ## 2.24.0 - 2026-11-22
 
 ### Security

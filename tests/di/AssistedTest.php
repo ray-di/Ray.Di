@@ -70,6 +70,33 @@ class AssistedTest extends TestCase
         $this->assertInstanceOf(FakeRobot::class, $assistedDependency);
     }
 
+    public function testAssistedReplacesAnArgumentTheCallerPassed(): void
+    {
+        $consumer = $this->injector->getInstance(FakeAssistedConsumer::class);
+        $passed = new FakeRobot();
+        $robot = $consumer->assistOne('a', 'b', $passed);
+
+        $this->assertInstanceOf(FakeRobot::class, $robot);
+        $this->assertNotSame($passed, $robot);
+    }
+
+    public function testAssistedReplacesANamedScalarTheCallerPassed(): void
+    {
+        $consumer = (new Injector(new FakeInstanceBindModule()))->getInstance(FakeAssistedConsumer::class);
+
+        $this->assertSame(1, $consumer->assistWithName('a7', 2));
+    }
+
+    public function testAssistedInstalledTwiceKeepsTheOtherArguments(): void
+    {
+        $module = new FakeToBindModule(new FakeInstanceBindModule(new AssistedModule()));
+        $consumer = (new Injector($module))->getInstance(FakeAssistedConsumer::class);
+        [$value, $robot] = $consumer->assistAfterDefault('x');
+
+        $this->assertSame('x', $value);
+        $this->assertInstanceOf(FakeRobot::class, $robot);
+    }
+
     public function testAssistedMethodInvocation(): void
     {
         $assistedConsumer = (new Injector(new FakeAssistedDbModule()))->getInstance(FakeAssistedParamsConsumer::class);

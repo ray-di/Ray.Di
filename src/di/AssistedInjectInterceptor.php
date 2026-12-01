@@ -67,6 +67,7 @@ final class AssistedInjectInterceptor implements MethodInterceptor
      */
     private function getNamedArguments(MethodInvocation $invocation): array
     {
+        /** @var array<array-key, mixed> $args */
         $args = $invocation->getArguments()->getArrayCopy();
         $params = $invocation->getMethod()->getParameters();
         $namedParams = [];
@@ -75,6 +76,13 @@ final class AssistedInjectInterceptor implements MethodInterceptor
             if (array_key_exists($pos, $args)) {
                 /** @psalm-suppress MixedAssignment */
                 $namedParams[$param->getName()] = $args[$pos];
+                continue;
+            }
+
+            // Arguments arrive keyed by name when an earlier interceptor re-keyed them, as this one does when AssistedModule is installed twice.
+            if (array_key_exists($param->getName(), $args)) {
+                /** @psalm-suppress MixedAssignment */
+                $namedParams[$param->getName()] = $args[$param->getName()];
             }
         }
 
