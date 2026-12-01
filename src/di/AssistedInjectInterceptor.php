@@ -79,7 +79,7 @@ final class AssistedInjectInterceptor implements MethodInterceptor
                 continue;
             }
 
-            // An interceptor earlier in the chain may already have re-keyed the arguments by name.
+            // Arguments arrive keyed by name when an earlier interceptor re-keyed them, as this one does when AssistedModule is installed twice.
             if (array_key_exists($param->getName(), $args)) {
                 /** @psalm-suppress MixedAssignment */
                 $namedParams[$param->getName()] = $args[$param->getName()];
