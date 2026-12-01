@@ -8,7 +8,6 @@
 
 ### Fixed
 
-- An `#[Assisted]` method keeps every variadic argument and every argument beyond its declared parameters; only the first variadic value used to reach the method.
 - Installing `AssistedModule` or `AssistedInjectModule` on top of the built-in one no longer drops the method's other arguments (`ArgumentCountError` for a required one, the default for an optional one).
 
 ## 2.23.1 - 2026-08-30
