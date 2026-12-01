@@ -7,7 +7,12 @@ namespace Ray\Di;
 use PHPUnit\Framework\TestCase;
 use Ray\Di\Exception\EnvNotFound;
 
+use function file_get_contents;
+use function mkdir;
 use function putenv;
+use function serialize;
+use function sys_get_temp_dir;
+use function uniqid;
 
 class EnvProviderTest extends TestCase
 {
@@ -41,6 +46,25 @@ class EnvProviderTest extends TestCase
         $this->expectExceptionMessage(self::KEY);
 
         $this->getInjector()->getInstance('', 'x');
+    }
+
+    public function testValueStaysOutOfDiagnosticsAndSerializedInjector(): void
+    {
+        putenv(self::KEY . '=env-secret');
+        $dir = sys_get_temp_dir() . '/ray-di-env-provider-' . uniqid();
+        mkdir($dir);
+        $module = new class extends AbstractModule {
+            protected function configure(): void
+            {
+                $this->bind()->annotatedWith('x')->toProvider(EnvProvider::class, EnvProviderTest::KEY);
+            }
+        };
+        $injector = new Injector($module, $dir);
+        $this->assertSame('env-secret', $injector->getInstance('', 'x'));
+
+        $this->assertStringNotContainsString('env-secret', (string) file_get_contents($dir . '/bindings.md'));
+        $this->assertStringNotContainsString('env-secret', (string) $module);
+        $this->assertStringNotContainsString('env-secret', serialize($injector));
     }
 
     private function getInjector(): Injector

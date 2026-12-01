@@ -10,7 +10,7 @@ use function getenv;
 
 /**
  * Provides the environment variable named by the binding context, read at get() time
- * so compiled containers hold the key, not the value.
+ * so bindings.md and compiled or serialized containers never hold the value.
  *
  * @implements ProviderInterface<string>
  */
