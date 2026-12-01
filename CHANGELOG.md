@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `EnvProvider` reads the environment variable named by the provider context on each `get()`: `->toProvider(EnvProvider::class, 'DB_PASS')`. A compiled container holds the variable name, not its value.
+
 ### Fixed
 
 - Installing `AssistedModule` or `AssistedInjectModule` on top of the built-in one no longer drops the method's other arguments (`ArgumentCountError` for a required one, the default for an optional one).
